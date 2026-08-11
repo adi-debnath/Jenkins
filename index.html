@@ -3,21 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Modern Chess UI/UX</title>
+  <title>Snakes & Ladders UI/UX</title>
   <style>
     :root {
       --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       --panel-bg: rgba(30, 41, 59, 0.75);
       --panel-border: rgba(255, 255, 255, 0.1);
-      --tile-light: #eeeed2;
-      --tile-dark: #769656;
-      --highlight-select: rgba(245, 158, 11, 0.6);
-      --highlight-last: rgba(255, 255, 0, 0.35);
-      --highlight-check: rgba(239, 68, 68, 0.7);
+      --tile-light: #334155;
+      --tile-dark: #1e293b;
+      --accent-blue: #3b82f6;
+      --accent-red: #ef4444;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
     }
 
     * {
@@ -53,51 +50,11 @@
     }
 
     .board-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
+      position: relative;
       flex: 1;
-    }
-
-    .board-header {
-      width: 100%;
-      max-width: 560px;
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-    }
-
-    .player-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.6);
-      padding: 8px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--panel-border);
-      min-width: 180px;
-    }
-
-    .player-card.active {
-      border-color: #f59e0b;
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
-    }
-
-    .player-indicator {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-    }
-
-    .player-indicator.white { background: #ffffff; }
-    .player-indicator.black { background: #333333; }
-
-    .captured-pieces {
-      display: flex;
-      gap: 2px;
-      font-size: 1.1rem;
-      min-height: 24px;
     }
 
     .board-container {
@@ -107,80 +64,54 @@
       aspect-ratio: 1;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
     }
 
     .tile {
       position: relative;
       display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-
-    .tile.light { background-color: var(--tile-light); color: #333; }
-    .tile.dark { background-color: var(--tile-dark); color: #111; }
-
-    .tile.selected { background-color: var(--highlight-select) !important; }
-    .tile.last-move { background-color: var(--highlight-last) !important; }
-    .tile.in-check { background-color: var(--highlight-check) !important; }
-
-    .piece {
-      z-index: 2;
-      transition: transform 0.15s ease;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-    }
-
-    .piece.white-piece {
-      color: #ffffff;
-      text-shadow: 0 0 2px #000, 0 1px 3px rgba(0,0,0,0.6);
-    }
-
-    .piece.black-piece {
-      color: #18181b;
-      text-shadow: 0 0 1px rgba(255,255,255,0.4);
-    }
-
-    .move-dot {
-      position: absolute;
-      width: 22%;
-      height: 22%;
-      background-color: rgba(0, 0, 0, 0.25);
-      border-radius: 50%;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .capture-ring {
-      position: absolute;
-      width: 82%;
-      height: 82%;
-      border: 5px solid rgba(239, 68, 68, 0.5);
-      border-radius: 50%;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .coord {
-      position: absolute;
-      font-size: 0.7rem;
+      justify-content: flex-start;
+      align-items: flex-start;
+      padding: 4px;
       font-weight: 700;
-      opacity: 0.6;
-      pointer-events: none;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.03);
     }
 
-    .coord.rank { top: 2px; left: 4px; }
-    .coord.file { bottom: 2px; right: 4px; }
-    .tile.light .coord { color: var(--tile-dark); }
-    .tile.dark .coord { color: var(--tile-light); }
+    .tile.light { background-color: var(--tile-light); }
+    .tile.dark { background-color: var(--tile-dark); }
+
+    /* SVG Overlay for Snakes and Ladders */
+    .overlay-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Player Markers */
+    .token {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+      z-index: 3;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .token.p1 { background: var(--accent-blue); }
+    .token.p2 { background: var(--accent-red); }
 
     .sidebar {
-      flex: 0 0 300px;
+      flex: 0 0 320px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -197,13 +128,42 @@
     .status-card h2 {
       font-size: 1.2rem;
       font-weight: 600;
-      color: var(--text-main);
     }
 
-    .status-card p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      margin-top: 4px;
+    .dice-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+    }
+
+    .dice {
+      width: 64px;
+      height: 64px;
+      background: white;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #0f172a;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease;
+    }
+
+    .dice.rolling {
+      animation: spin 0.4s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg) scale(0.9); }
+      50% { transform: rotate(180deg) scale(1.1); }
+      100% { transform: rotate(360deg) scale(0.9); }
     }
 
     .history-panel {
@@ -214,8 +174,8 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      min-height: 200px;
-      max-height: 320px;
+      min-height: 180px;
+      max-height: 240px;
     }
 
     .history-title {
@@ -231,57 +191,43 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: 0.9rem;
-      padding-right: 4px;
+      gap: 6px;
+      font-size: 0.85rem;
     }
 
-    .history-row {
-      display: flex;
+    .log-entry {
       padding: 4px 8px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .history-row:nth-child(even) { background: transparent; }
-    .history-num { width: 40px; color: var(--text-muted); }
-    .history-move { flex: 1; font-weight: 500; }
-
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
     }
 
     .btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-main);
-      border: 1px solid var(--panel-border);
-      padding: 10px 14px;
+      background: var(--accent-blue);
+      color: white;
+      border: none;
+      padding: 12px 20px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      width: 100%;
     }
 
     .btn:hover {
-      background: rgba(255, 255, 255, 0.15);
-      border-color: rgba(255, 255, 255, 0.25);
+      opacity: 0.9;
+      transform: translateY(-1px);
     }
 
-    .btn-primary {
-      grid-column: span 2;
-      background: var(--accent);
-      border-color: var(--accent);
+    .btn:disabled {
+      background: #475569;
+      cursor: not-allowed;
+      transform: none;
     }
 
-    .btn-primary:hover {
-      background: var(--accent-hover);
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--panel-border);
     }
 
     @media (max-width: 850px) {
@@ -300,459 +246,261 @@
 
   <div class="app-container">
     <div class="board-wrapper">
-      <!-- Black Player Info -->
-      <div class="board-header">
-        <div class="player-card" id="player-black">
-          <div class="player-indicator black"></div>
-          <div>
-            <div style="font-weight: 600; font-size: 0.95rem;">Black</div>
-            <div class="captured-pieces" id="captured-by-black"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Chess Board Grid -->
       <div class="board-container" id="board"></div>
+      <svg class="overlay-svg" id="svg-overlay"></svg>
 
-      <!-- White Player Info -->
-      <div class="board-header">
-        <div class="player-card active" id="player-white">
-          <div class="player-indicator white"></div>
-          <div>
-            <div style="font-weight: 600; font-size: 0.95rem;">White</div>
-            <div class="captured-pieces" id="captured-by-white"></div>
-          </div>
-        </div>
-      </div>
+      <!-- Player Tokens -->
+      <div class="token p1" id="token-1"></div>
+      <div class="token p2" id="token-2"></div>
     </div>
 
     <!-- Sidebar Dashboard -->
     <div class="sidebar">
       <div class="status-card">
-        <h2 id="status-text">White's Turn</h2>
-        <p id="substatus-text">Select a piece to start moving</p>
+        <h2 id="turn-text">Blue's Turn</h2>
+        <p id="substatus-text" style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">
+          Roll the dice to move
+        </p>
+      </div>
+
+      <div class="dice-area">
+        <div class="dice" id="dice-display">🎲</div>
+        <button class="btn" id="btn-roll">Roll Dice</button>
       </div>
 
       <div class="history-panel">
-        <div class="history-title">Move History</div>
-        <div class="history-list" id="history-list"></div>
+        <div class="history-title">Game Log</div>
+        <div class="history-list" id="log-list"></div>
       </div>
 
-      <div class="controls">
-        <button class="btn" id="btn-undo">↩ Undo</button>
-        <button class="btn" id="btn-flip">🔄 Flip</button>
-        <button class="btn btn-primary" id="btn-reset">New Game</button>
-      </div>
+      <button class="btn btn-secondary" id="btn-reset">New Game</button>
     </div>
   </div>
 
   <script>
-    const pieceSymbols = {
-      'P': '♙', 'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔',
-      'p': '♟', 'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚'
+    // Board mapping logic (Boustrophedon / Snake layout)
+    // 100 at top-left, 1 at bottom-left
+    const ladders = {
+      4: 14,
+      9: 31,
+      20: 38,
+      28: 84,
+      40: 59,
+      51: 67,
+      63: 81,
+      71: 91
     };
 
-    const initialBoard = [
-      ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
-      ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
-      [null, null, null, null, null, null, null, null],
-      [null, null, null, null, null, null, null, null],
-      [null, null, null, null, null, null, null, null],
-      [null, null, null, null, null, null, null, null],
-      ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
-      ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']
-    ];
+    const snakes = {
+      17: 7,
+      54: 34,
+      62: 19,
+      64: 60,
+      87: 24,
+      93: 73,
+      95: 75,
+      99: 78
+    };
 
-    let board = [];
-    let turn = 'W'; // 'W' or 'B'
-    let selectedTile = null;
-    let validMoves = [];
-    let lastMove = null;
-    let moveHistory = [];
-    let capturedWhite = [];
-    let capturedBlack = [];
-    let boardFlipped = false;
+    let players = [
+      { id: 1, pos: 1, color: '#3b82f6', name: 'Blue' },
+      { id: 2, pos: 1, color: '#ef4444', name: 'Red' }
+    ];
+    let turnIndex = 0;
+    let isRolling = false;
 
     const boardEl = document.getElementById('board');
-    const statusText = document.getElementById('status-text');
+    const svgOverlay = document.getElementById('svg-overlay');
+    const diceDisplay = document.getElementById('dice-display');
+    const btnRoll = document.getElementById('btn-roll');
+    const turnText = document.getElementById('turn-text');
     const substatusText = document.getElementById('substatus-text');
-    const historyList = document.getElementById('history-list');
-    const capturedByWhiteEl = document.getElementById('captured-by-white');
-    const capturedByBlackEl = document.getElementById('captured-by-black');
-    const playerWhiteCard = document.getElementById('player-white');
-    const playerBlackCard = document.getElementById('player-black');
+    const logList = document.getElementById('log-list');
 
-    function initGame() {
-      board = initialBoard.map(row => [...row]);
-      turn = 'W';
-      selectedTile = null;
-      validMoves = [];
-      lastMove = null;
-      moveHistory = [];
-      capturedWhite = [];
-      capturedBlack = [];
-      renderBoard();
-      updateUI();
+    // Convert tile number (1-100) to grid coordinates (0-9 row/col)
+    function getTileCoordinates(tileNum) {
+      const index = tileNum - 1;
+      const rowFromBottom = Math.floor(index / 10);
+      const row = 9 - rowFromBottom;
+      let col = index % 10;
+      if (rowFromBottom % 2 === 1) {
+        col = 9 - col; // Reverse alternate rows
+      }
+      return { row, col };
     }
 
-    function isWhite(piece) { return piece && piece === piece.toUpperCase(); }
-    function isBlack(piece) { return piece && piece === piece.toLowerCase(); }
-    function sameColor(p1, p2) {
-      if (!p1 || !p2) return false;
-      return (isWhite(p1) && isWhite(p2)) || (isBlack(p1) && isBlack(p2));
+    // Get pixel center of a tile for rendering SVGs and tokens
+    function getTileCenterPixel(tileNum) {
+      const { row, col } = getTileCoordinates(tileNum);
+      const boardRect = boardEl.getBoundingClientRect();
+      const tileSize = boardRect.width / 10;
+      return {
+        x: col * tileSize + tileSize / 2,
+        y: row * tileSize + tileSize / 2
+      };
     }
 
     function renderBoard() {
       boardEl.innerHTML = '';
-      const kingInCheckPos = findKingInCheck(turn);
-
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const displayR = boardFlipped ? 7 - r : r;
-          const displayC = boardFlipped ? 7 - c : c;
-          const piece = board[displayR][displayC];
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          const rowFromBottom = 9 - r;
+          let col = (rowFromBottom % 2 === 1) ? 9 - c : c;
+          const tileNum = rowFromBottom * 10 + col + 1;
 
           const tile = document.createElement('div');
-          tile.className = `tile ${(displayR + displayC) % 2 === 0 ? 'light' : 'dark'}`;
-          tile.dataset.r = displayR;
-          tile.dataset.c = displayC;
-
-          if (selectedTile && selectedTile.r === displayR && selectedTile.c === displayC) {
-            tile.classList.add('selected');
-          }
-
-          if (lastMove && ((lastMove.from.r === displayR && lastMove.from.c === displayC) ||
-                           (lastMove.to.r === displayR && lastMove.to.c === displayC))) {
-            tile.classList.add('last-move');
-          }
-
-          if (kingInCheckPos && kingInCheckPos.r === displayR && kingInCheckPos.c === displayC) {
-            tile.classList.add('in-check');
-          }
-
-          // Render board rank & file coordinates
-          if (displayC === (boardFlipped ? 7 : 0)) {
-            const rank = document.createElement('span');
-            rank.className = 'coord rank';
-            rank.textContent = 8 - displayR;
-            tile.appendChild(rank);
-          }
-          if (displayR === (boardFlipped ? 0 : 7)) {
-            const file = document.createElement('span');
-            file.className = 'coord file';
-            file.textContent = String.fromCharCode(97 + displayC);
-            tile.appendChild(file);
-          }
-
-          // Piece rendering
-          if (piece) {
-            const pEl = document.createElement('span');
-            pEl.className = `piece ${isWhite(piece) ? 'white-piece' : 'black-piece'}`;
-            pEl.textContent = pieceSymbols[piece];
-            tile.appendChild(pEl);
-          }
-
-          // Valid move markers
-          const isMove = validMoves.find(m => m.r === displayR && m.c === displayC);
-          if (isMove) {
-            const dot = document.createElement('div');
-            dot.className = piece ? 'capture-ring' : 'move-dot';
-            tile.appendChild(dot);
-          }
-
-          tile.addEventListener('click', () => handleTileClick(displayR, displayC));
+          tile.className = `tile ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
+          tile.textContent = tileNum;
           boardEl.appendChild(tile);
         }
       }
     }
 
-    function handleTileClick(r, c) {
-      const piece = board[r][c];
+    function drawSnakesAndLadders() {
+      svgOverlay.innerHTML = '';
 
-      if (selectedTile) {
-        const isTargetValid = validMoves.some(m => m.r === r && m.c === c);
-        if (isTargetValid) {
-          executeMove(selectedTile.r, selectedTile.c, r, c);
-          selectedTile = null;
-          validMoves = [];
-          return;
-        }
+      // Draw Ladders (Green)
+      for (const [start, end] of Object.entries(ladders)) {
+        const p1 = getTileCenterPixel(Number(start));
+        const p2 = getTileCenterPixel(Number(end));
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', p1.x);
+        line.setAttribute('y1', p1.y);
+        line.setAttribute('x2', p2.x);
+        line.setAttribute('y2', p2.y);
+        line.setAttribute('stroke', '#22c55e');
+        line.setAttribute('stroke-width', '6');
+        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('opacity', '0.85');
+        svgOverlay.appendChild(line);
       }
 
-      if (piece && ((turn === 'W' && isWhite(piece)) || (turn === 'B' && isBlack(piece)))) {
-        selectedTile = { r, c };
-        validMoves = getLegalMoves(r, c);
-      } else {
-        selectedTile = null;
-        validMoves = [];
+      // Draw Snakes (Red Curves)
+      for (const [start, end] of Object.entries(snakes)) {
+        const p1 = getTileCenterPixel(Number(start));
+        const p2 = getTileCenterPixel(Number(end));
+
+        const midX = (p1.x + p2.x) / 2 + 30;
+        const midY = (p1.y + p2.y) / 2;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const d = `M ${p1.x} ${p1.y} Q ${midX} ${midY} ${p2.x} ${p2.y}`;
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#ef4444');
+        path.setAttribute('stroke-width', '6');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('opacity', '0.85');
+        svgOverlay.appendChild(path);
       }
-      renderBoard();
     }
 
-    function getPseudolegalMoves(r, c, currentBoard = board) {
-      const piece = currentBoard[r][c];
-      if (!piece) return [];
-      const moves = [];
-      const type = piece.toLowerCase();
-      const white = isWhite(piece);
+    function updateTokenPositions() {
+      const boardRect = boardEl.getBoundingClientRect();
+      const tileSize = boardRect.width / 10;
 
-      const addMove = (tr, tc) => {
-        if (tr < 0 || tr > 7 || tc < 0 || tc > 7) return false;
-        const target = currentBoard[tr][tc];
-        if (!target) {
-          moves.push({ r: tr, c: tc });
-          return true;
-        }
-        if (!sameColor(piece, target)) {
-          moves.push({ r: tr, c: tc });
-        }
-        return false;
-      };
-
-      if (type === 'p') {
-        const dir = white ? -1 : 1;
-        const startRow = white ? 6 : 1;
-        // Forward 1
-        if (r + dir >= 0 && r + dir <= 7 && !currentBoard[r + dir][c]) {
-          moves.push({ r: r + dir, c });
-          // Forward 2
-          if (r === startRow && !currentBoard[r + 2 * dir][c]) {
-            moves.push({ r: r + 2 * dir, c });
-          }
-        }
-        // Captures
-        [-1, 1].forEach(dc => {
-          if (c + dc >= 0 && c + dc <= 7) {
-            const target = currentBoard[r + dir][c + dc];
-            if (target && !sameColor(piece, target)) {
-              moves.push({ r: r + dir, c: c + dc });
-            }
-          }
-        });
-      } else if (type === 'n') {
-        const offsets = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-        offsets.forEach(([dr, dc]) => addMove(r + dr, c + dc));
-      } else if (type === 'k') {
-        const offsets = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
-        offsets.forEach(([dr, dc]) => addMove(r + dr, c + dc));
-      } else {
-        // Rays (Rook, Bishop, Queen)
-        const dirs = [];
-        if (type === 'r' || type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
-        if (type === 'b' || type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
-
-        dirs.forEach(([dr, dc]) => {
-          let step = 1;
-          while (addMove(r + dr * step, c + dc * step)) {
-            step++;
-          }
-        });
-      }
-
-      return moves;
-    }
-
-    function isKingInCheck(color, currentBoard = board) {
-      let kingPos = null;
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const p = currentBoard[r][c];
-          if (p && p.toLowerCase() === 'k' && ((color === 'W' && isWhite(p)) || (color === 'B' && isBlack(p)))) {
-            kingPos = { r, c };
-            break;
-          }
-        }
-      }
-      if (!kingPos) return false;
-
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const p = currentBoard[r][c];
-          if (p && ((color === 'W' && isBlack(p)) || (color === 'B' && isWhite(p)))) {
-            const oppMoves = getPseudolegalMoves(r, c, currentBoard);
-            if (oppMoves.some(m => m.r === kingPos.r && m.c === kingPos.c)) {
-              return true;
-            }
-          }
-        }
-      }
-      return false;
-    }
-
-    function findKingInCheck(color) {
-      return isKingInCheck(color) ? findKing(color) : null;
-    }
-
-    function findKing(color) {
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const p = board[r][c];
-          if (p && p.toLowerCase() === 'k' && ((color === 'W' && isWhite(p)) || (color === 'B' && isBlack(p)))) {
-            return { r, c };
-          }
-        }
-      }
-      return null;
-    }
-
-    function getLegalMoves(r, c) {
-      const pseudo = getPseudolegalMoves(r, c);
-      const piece = board[r][c];
-      const color = isWhite(piece) ? 'W' : 'B';
-
-      return pseudo.filter(m => {
-        const copyBoard = board.map(row => [...row]);
-        copyBoard[m.r][m.c] = copyBoard[r][c];
-        copyBoard[r][c] = null;
-        return !isKingInCheck(color, copyBoard);
+      players.forEach(player => {
+        const token = document.getElementById(`token-${player.id}`);
+        const center = getTileCenterPixel(player.pos);
+        // Offset player tokens so they don't completely overlap
+        const offset = player.id === 1 ? -8 : 8;
+        token.style.left = `${center.x - 12 + offset}px`;
+        token.style.top = `${center.y - 12}px`;
       });
     }
 
-    function executeMove(fromR, fromC, toR, toC) {
-      const piece = board[fromR][fromC];
-      const captured = board[toR][toC];
-
-      // Save state for undo
-      moveHistory.push({
-        from: { r: fromR, c: fromC },
-        to: { r: toR, c: toC },
-        piece,
-        captured,
-        boardState: board.map(row => [...row])
-      });
-
-      // Track captures
-      if (captured) {
-        if (isWhite(captured)) capturedBlack.push(captured);
-        else capturedWhite.push(captured);
-      }
-
-      // Move piece
-      board[toR][toC] = piece;
-      board[fromR][fromC] = null;
-
-      // Pawn promotion to Queen
-      if (piece.toLowerCase() === 'p') {
-        if ((isWhite(piece) && toR === 0) || (isBlack(piece) && toR === 7)) {
-          board[toR][toC] = isWhite(piece) ? 'Q' : 'q';
-        }
-      }
-
-      lastMove = { from: { r: fromR, c: fromC }, to: { r: toR, c: toC } };
-      turn = turn === 'W' ? 'B' : 'W';
-
-      renderBoard();
-      updateUI();
+    function addLog(msg) {
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.textContent = msg;
+      logList.appendChild(entry);
+      logList.scrollTop = logList.scrollHeight;
     }
 
-    function updateUI() {
-      // Toggle player card active states
-      if (turn === 'W') {
-        playerWhiteCard.classList.add('active');
-        playerBlackCard.classList.remove('active');
+    async function handleRoll() {
+      if (isRolling) return;
+      isRolling = true;
+      btnRoll.disabled = true;
+
+      const player = players[turnIndex];
+      diceDisplay.classList.add('rolling');
+
+      // Simulate dice animation
+      await new Promise(res => setTimeout(res, 600));
+      diceDisplay.classList.remove('rolling');
+
+      const roll = Math.floor(Math.random() * 6) + 1;
+      diceDisplay.textContent = roll;
+
+      if (player.pos + roll <= 100) {
+        player.pos += roll;
+        updateTokenPositions();
+        addLog(`${player.name} rolled ${roll} ➔ moved to ${player.pos}`);
+
+        // Check Ladder
+        if (ladders[player.pos]) {
+          await new Promise(res => setTimeout(res, 400));
+          player.pos = ladders[player.pos];
+          updateTokenPositions();
+          addLog(`🪜 ${player.name} climbed a ladder to ${player.pos}!`);
+        }
+        // Check Snake
+        else if (snakes[player.pos]) {
+          await new Promise(res => setTimeout(res, 400));
+          player.pos = snakes[player.pos];
+          updateTokenPositions();
+          addLog(`🐍 ${player.name} got swallowed down to ${player.pos}!`);
+        }
       } else {
-        playerBlackCard.classList.add('active');
-        playerWhiteCard.classList.remove('active');
+        addLog(`${player.name} rolled ${roll} (needed ${100 - player.pos})`);
       }
 
-      // Checkmate / Check status
-      const inCheck = isKingInCheck(turn);
-      let hasLegalMove = false;
-
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const p = board[r][c];
-          if (p && ((turn === 'W' && isWhite(p)) || (turn === 'B' && isBlack(p)))) {
-            if (getLegalMoves(r, c).length > 0) {
-              hasLegalMove = true;
-              break;
-            }
-          }
-        }
-        if (hasLegalMove) break;
+      // Check Win Condition
+      if (player.pos === 100) {
+        turnText.textContent = `🎉 ${player.name} Wins!`;
+        substatusText.textContent = 'Game Over';
+        btnRoll.disabled = true;
+        return;
       }
 
-      if (!hasLegalMove) {
-        if (inCheck) {
-          statusText.textContent = `Checkmate! ${turn === 'W' ? 'Black' : 'White'} Wins`;
-          substatusText.textContent = 'Game Over';
-        } else {
-          statusText.textContent = 'Stalemate!';
-          substatusText.textContent = 'Draw Game';
-        }
-      } else if (inCheck) {
-        statusText.textContent = `${turn === 'W' ? "White" : "Black"} in Check!`;
-        substatusText.textContent = 'Protect your King';
-      } else {
-        statusText.textContent = `${turn === 'W' ? "White" : "Black"}'s Turn`;
-        substatusText.textContent = 'Select a piece to move';
-      }
+      // Next Turn
+      turnIndex = (turnIndex + 1) % players.length;
+      const nextPlayer = players[turnIndex];
+      turnText.textContent = `${nextPlayer.name}'s Turn`;
+      substatusText.textContent = 'Roll the dice to move';
 
-      // Render captured pieces
-      capturedByWhiteEl.textContent = capturedWhite.map(p => pieceSymbols[p]).join(' ');
-      capturedByBlackEl.textContent = capturedBlack.map(p => pieceSymbols[p]).join(' ');
-
-      // Render move history log
-      historyList.innerHTML = '';
-      for (let i = 0; i < moveHistory.length; i += 2) {
-        const row = document.createElement('div');
-        row.className = 'history-row';
-
-        const moveNum = document.createElement('div');
-        moveNum.className = 'history-num';
-        moveNum.textContent = `${Math.floor(i / 2) + 1}.`;
-
-        const whiteMoveStr = formatMoveNotation(moveHistory[i]);
-        const moveWhite = document.createElement('div');
-        moveWhite.className = 'history-move';
-        moveWhite.textContent = whiteMoveStr;
-
-        const moveBlack = document.createElement('div');
-        moveBlack.className = 'history-move';
-        moveBlack.textContent = moveHistory[i + 1] ? formatMoveNotation(moveHistory[i + 1]) : '';
-
-        row.appendChild(moveNum);
-        row.appendChild(moveWhite);
-        row.appendChild(moveBlack);
-        historyList.appendChild(row);
-      }
-      historyList.scrollTop = historyList.scrollHeight;
+      isRolling = false;
+      btnRoll.disabled = false;
     }
 
-    function formatMoveNotation(record) {
-      const pieceStr = record.piece.toLowerCase() === 'p' ? '' : record.piece.toUpperCase();
-      const captureStr = record.captured ? 'x' : '';
-      const destStr = String.fromCharCode(97 + record.to.c) + (8 - record.to.r);
-      return `${pieceStr}${captureStr}${destStr}`;
+    function initGame() {
+      players[0].pos = 1;
+      players[1].pos = 1;
+      turnIndex = 0;
+      isRolling = false;
+
+      turnText.textContent = "Blue's Turn";
+      substatusText.textContent = "Roll the dice to move";
+      diceDisplay.textContent = "🎲";
+      btnRoll.disabled = false;
+      logList.innerHTML = '';
+
+      renderBoard();
+      setTimeout(() => {
+        drawSnakesAndLadders();
+        updateTokenPositions();
+      }, 50);
     }
 
-    // Event Listeners
-    document.getElementById('btn-undo').addEventListener('click', () => {
-      if (moveHistory.length === 0) return;
-      const last = moveHistory.pop();
-      board = last.boardState;
-      turn = turn === 'W' ? 'B' : 'W';
-      lastMove = moveHistory.length > 0 ? moveHistory[moveHistory.length - 1] : null;
-
-      if (last.captured) {
-        if (isWhite(last.captured)) capturedBlack.pop();
-        else capturedWhite.pop();
-      }
-
-      selectedTile = null;
-      validMoves = [];
-      renderBoard();
-      updateUI();
-    });
-
-    document.getElementById('btn-flip').addEventListener('click', () => {
-      boardFlipped = !boardFlipped;
-      renderBoard();
-    });
-
+    btnRoll.addEventListener('click', handleRoll);
     document.getElementById('btn-reset').addEventListener('click', initGame);
 
-    // Initialize
+    window.addEventListener('resize', () => {
+      drawSnakesAndLadders();
+      updateTokenPositions();
+    });
+
     initGame();
   </script>
 </body>
